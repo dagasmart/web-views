@@ -1,0 +1,76 @@
+src/layouts/components/LayoutContent/index.tsx
+
+// 内容区域
+const LayoutContent = () => {
+    const scrollbarRef = useRef<any>(null)
+    const [scroll, setScroll] = useState(0)
+    const {getSetting} = useSetting()
+    const {routes, defaultRoute, getCurrentRoute} = useRoute()
+    const history = useHistory()
+    const pathname = history.location.pathname
+    const location = useLocation()
+    const currentRoute = getCurrentRoute()
+    const isSmallScreen = useSmallScreen()
+    const layoutMode = getSetting('system_theme_setting.layoutMode')
+    
+    //追加以下代码 start
+    //切换内容区主题
+    if (getSetting('system_theme_setting.darkTheme') == true) {
+        document.documentElement.style.setProperty('--owl-body-bg', 'var(--owl-main-bg)')
+        document.documentElement.style.setProperty('--colors-neutral-fill-11', '#090909')
+        document.documentElement.style.setProperty('--colors-neutral-text-8', 'var(--colors-brand-8)')
+        document.documentElement.style.setProperty('--Table-onHover-bg', 'var(--colors-brand-10)')
+        document.documentElement.style.setProperty('--borderRadius', '10px')
+        document.documentElement.style.setProperty('--alert-level-info-color', 'var(--colors-brand-6)')
+        document.documentElement.style.setProperty('--colors-info-9', 'var(--colors-brand-10)')
+        document.documentElement.style.setProperty('--colors-info-6', 'var(--colors-brand-6)')
+
+    } else if (getSetting('system_theme_setting.darkTheme') == false
+        && getSetting('system_theme_setting.mainTheme') == 'dark') {
+        document.documentElement.style.setProperty('--owl-body-bg', '#001529')
+        //document.documentElement.style.setProperty('--owl-main-bg', 'var(--owl-main-bg)')
+        document.documentElement.style.setProperty('--ant-layout-header-color', '#fff')
+        document.documentElement.style.setProperty('--owl-color-text', '#fff6')
+        document.documentElement.style.setProperty('--alert-level-info-color', '#fff6')
+        document.documentElement.style.setProperty('--colors-info-9', '#0006')
+        document.documentElement.style.setProperty('--colors-info-6', '#fff6')
+
+    } else {
+        document.documentElement.style.setProperty('--alert-level-info-color', 'var(--colors-brand-6)')
+        document.documentElement.style.setProperty('--colors-info-9', 'var(--colors-brand-10)')
+        document.documentElement.style.setProperty('--colors-info-6', 'var(--colors-brand-6)')
+    }
+    //追加以上代码 end
+
+    // 使用useMemo优化flattenRoutes的计算
+    ...
+
+
+==============================用户主题设置======================================================
+src/pages/login/index.tsx
+
+    // 登录成功后的操作
+    const afterLoginSuccess = async (params, token, settings) => {
+        // 记住密码
+        if (params?.username && params?.password) {
+            setLoginParams(window.btoa(encodeURIComponent(JSON.stringify(params))))
+        } else {
+            removeLoginParams()
+        }
+        //更新用户主题
+        dispatch({
+            type: 'update-settings',
+            payload: {settings: settings},
+        })
+        // 记录登录状态
+        Token().set(token)
+        // 获取用户信息
+        await initUserInfo.runAsync()
+        // 获取用户路由
+        await window.$owl.refreshRoutes()
+
+        if (inLoginPage()) {
+            // 跳转首页
+            gotoDefaultPage()
+        }
+    }
